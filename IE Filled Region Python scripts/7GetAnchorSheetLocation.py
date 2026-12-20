@@ -24,9 +24,8 @@ OUT = None
 
 if viewport is not None and anchor is not None:
     view = doc.GetElement(viewport.ViewId)
-    p = anchor.ToXyz()  # project units -> internal feet
+    p = anchor.ToXyz()
 
-    # Model -> view projection, then projection -> sheet
     transforms = list(view.GetModelToProjectionTransforms())
     if len(transforms) > 0:
         model_to_proj = transforms[0].GetModelToProjectionTransform()

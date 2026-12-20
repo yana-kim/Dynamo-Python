@@ -25,7 +25,6 @@ target = norm(IN[0]) if IN[0] else None
 match = None
 
 if target:
-    # Line styles are the subcategories of the Lines category
     lines_cat = Category.GetCategory(doc, BuiltInCategory.OST_Lines)
     for sub in lines_cat.SubCategories:
         if norm(sub.Name) == target:

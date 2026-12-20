@@ -19,8 +19,8 @@ view = UnwrapElement(IN[0])
 if view is None:
     OUT = None
 else:
-    origin = view.Origin.ToPoint()               # converts feet to project units
-    right = view.RightDirection.ToVector()       # unit vectors, no conversion needed
+    origin = view.Origin.ToPoint()
+    right = view.RightDirection.ToVector()
     up = view.UpDirection.ToVector()
     viewDir = view.ViewDirection.ToVector()
     OUT = [origin, right, up, viewDir]

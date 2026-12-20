@@ -27,7 +27,6 @@ wait = IN[2]
 OUT = None
 
 if view is not None and crop is not None and wait is not None:
-    # Dynamo Polygon -> Revit CurveLoop (ToRevitType converts project units to feet)
     loop = CurveLoop()
     for crv in crop.Curves():
         loop.Append(crv.ToRevitType())

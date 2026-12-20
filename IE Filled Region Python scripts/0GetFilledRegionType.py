@@ -22,7 +22,6 @@ def norm(s):
 
 
 def type_name(t):
-    # Read the name from its parameter; more reliable than t.Name in Python 3
     p = t.get_Parameter(BuiltInParameter.SYMBOL_NAME_PARAM)
     return p.AsString() if p else ""
 

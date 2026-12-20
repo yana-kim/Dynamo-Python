@@ -25,7 +25,6 @@ OUT = None
 
 
 def find_marker(view_id):
-    # Each marker holds up to 4 views; find the one holding this view
     target = view_id.Value
     for marker in FilteredElementCollector(doc).OfClass(ElevationMarker):
         for i in range(marker.MaximumViewCount):
@@ -35,8 +34,6 @@ def find_marker(view_id):
 
 
 def marker_bounding_box(marker):
-    # Markers often have no model bounding box, only one in the plan views
-    # that show them, so fall back to the first plan view that has one
     bb = marker.get_BoundingBox(None)
     if bb is not None:
         return bb
@@ -57,4 +54,4 @@ if view is not None:
             center = XYZ((bb.Min.X + bb.Max.X) / 2.0,
                          (bb.Min.Y + bb.Max.Y) / 2.0,
                          (bb.Min.Z + bb.Max.Z) / 2.0)
-            OUT = center.ToPoint()  # feet -> project units
+            OUT = center.ToPoint()

@@ -17,8 +17,6 @@ OUT = None
 
 if view is not None:
     shapes = view.GetCropRegionShapeManager().GetCropShape()
-    # CPython3 may hand back a Python list instead of a .NET list, so use list()/len()
     shapes = list(shapes) if shapes is not None else []
     if len(shapes) > 0:
-        # The first loop is the crop boundary; each curve's start point is a corner
         OUT = [crv.GetEndPoint(0).ToPoint() for crv in shapes[0]]

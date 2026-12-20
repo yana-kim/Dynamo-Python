@@ -32,7 +32,6 @@ OUT = None
 
 
 def sheet_location(vp, model_pt):
-    # Same math as Get Anchor Sheet Location: model -> projection -> sheet
     view = doc.GetElement(vp.ViewId)
     transforms = list(view.GetModelToProjectionTransforms())
     if len(transforms) == 0:
@@ -45,16 +44,13 @@ def sheet_location(vp, model_pt):
 if viewport is not None and anchor is not None and sheet_loc0 is not None and wait is not None:
     TransactionManager.Instance.EnsureInTransaction(doc)
 
-    # The new crop must be applied before the viewport's transforms are current
     doc.Regenerate()
 
     sheet_loc1 = sheet_location(viewport, anchor.ToXyz())
     if sheet_loc1 is not None:
-        # CPython3 doesn't support +/- on Revit XYZ, so use the methods
         delta = sheet_loc0.Subtract(sheet_loc1)
 
         if delta.GetLength() > 1e-9:
-            # A pinned viewport can't be moved; unpin, move, then restore the pin
             was_pinned = viewport.Pinned
             if was_pinned:
                 viewport.Pinned = False
