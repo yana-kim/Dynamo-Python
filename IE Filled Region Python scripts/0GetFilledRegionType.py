@@ -3,64 +3,65 @@
 # OUT:   the matching FilledRegionType, or None if no type has that name
 # Matching ignores capitalization and extra spaces.
 
-# Importing some library called "clr", unsure what it does
+# clr = Common Language Runtime, an engine that runs .NET libraries
+# clr  itself a *module*, i.e. a bridge that allows Python to run .NET libraries
 import clr
-# clr adds the Revit API, assuming this is to get access to the RevitAPI libraries
+# load RevitAPI.dll (a file)
 clr.AddReference("RevitAPI")
-# now that we have the Revit API, we can call the Autodesk.Revit.DB library, which is within the Revit API and import 3 functions
+# now that we have the Revit API, we can call the Autodesk.Revit.DB namespace, which is within the Revit API assembly. import  2 classes and 1 enumeration
 from Autodesk.Revit.DB import FilteredElementCollector, FilledRegionType, BuiltInParameter
 
-# clr also adds something called RevitServices
+# Add RevitServices, a DLL that ships with Dynamo to help Dynamo talk to the Revit document
 clr.AddReference("RevitServices")
-# RevitServices has a Persistence sublibrary (?) from which we can import a DocumentManager function
+# from RevitServices, load Persistence, a namespace (i.e. a folder)
+# from Persistence, import DocumentManager, a class to keep track of the current Revit session
 from RevitServices.Persistence import DocumentManager
 
-# clr also adds something called RevitNodes
+# add RevitNodes, a DLL shipped with Dynamo that can convert RevitAPI elements into Dynamo wrapper elements that travel in wires
 clr.AddReference("RevitNodes")
-# import Revit (how does this differ from Revit API?)
+# import Dynamo's namespace (folder) for Revit
 import Revit
-# import an extension from Revit called Elements?
+# from Dynamo's Revit, add "extension methods" , to convert RevitAPI  elements to Dynamo's
 clr.ImportExtensions(Revit.Elements)
 
-# We set the current document to "doc". The way to call it is from DocumentManager, which we imported earlier from 
-# DocumentManager. What is the purpose of Instance? also what do you call the stuff that goes after each ".", is 
-# that called a function? Also what does "DB" stand for?
+# Set the current document to doc (only one instance). it serves as the dataset that every script runs against.
 doc = DocumentManager.Instance.CurrentDBDocument
 
-# defining a function called norm, which takes a variable (?) "s" and returns it as a trailing space and lowercase
-# ex if input is Solid White, it'll become " solid white"
+# norm is a function that accepts a string s and normalizes it
+# ex if input is " Solid White", it'll become "solid white"
 def norm(s):
-    # convert "s" to a string 
-    # split "s" (into what?)
-    # join an empty space with "s" 
-    # make it all lowercase and return 
+    # str(s) makes sure its a string
+    # .split() removes whitespace
+    # " ".join(...) glues the pieces back together with one space between each
+    # .lower() makes it lowercase
     return " ".join(str(s).split()).lower() 
 
-# defining a function called type_name which takes in a variable "t"
+# type_name receives a FilledRegionType t and returns the TypeName
 def type_name(t):
-    # from t, get some parameter called SYMBOL_NAME_PARAM (what does that get?) and set it to p
+    # extracts that Type Name from the Filled Region (ex. "Solid White") as p
+    # SYMBOL_NAME_PARAM = Type Name
     p = t.get_Parameter(BuiltInParameter.SYMBOL_NAME_PARAM)
-    # return p as a string if it exists, otherwise return a blank string
+    # reads p's value and returns it, if it exists, or empty string if it doesn't
     return p.AsString() if p else ""
 
-# if there's an input into IN[0] of the Dynamo Python node, run the norm helper function on it, and set that to a new var target 
+# if there's an input IN[0], run norm helper function to strip it, and set that to a new var "target"
 target = norm(IN[0]) if IN[0] else None
-# initiate a variable match as None
+# initiate a variable "match" as None
 match = None
 
-# if target is not None
+# test truthiness of target
 if target:
-    # look through each Filled Region type in the current doc. 
-    # FilteredElementCollector is a function that can filter elements based on what's in .OfClass. 
-    # side note: curious to look into RevitAPI docs to see what other functions can go after the "." in FilterElementCollector(). 
-    # and what else can go in the parentheses of .OfClass()
+    # look through each Filled Region type in the current doc.
+    # FilteredElementCollector is a class that creates a collector scoped to the current doc.
+    # .OfClass() is a method that adds a filter for Filled Regions only
     for t in FilteredElementCollector(doc).OfClass(FilledRegionType):
-        # if the lowercase version of that type equals the target type 
+        # compares 2 strings: normalized type name with the normalized target
         if norm(type_name(t)) == target:
             # set match to the Filled Region type 
             match = t
-            # stop 
+            # leaves the loop at first match
             break
-# return the match if it exists, if not return None. 
-# what is .ToDSType?
+# sets OUT to the match if it exists, if not sets to None.
+# ToDSType converts the selected match to a Dynamo DesignScript
+# True = isRevitOwned. tells Dynamo it's a Revit element , and not to delete it
 OUT = match.ToDSType(True) if match else None
