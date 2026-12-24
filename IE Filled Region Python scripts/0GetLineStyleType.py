@@ -5,9 +5,9 @@
 
 # import common language runtime, the bridge between .NET libraries and Python 
 import clr
-# load the RevitAPI DLL assembly to access RevitAPI libraries
+# load the RevitAPI DLL assembly to access RevitAPI namespaces and classes
 clr.AddReference("RevitAPI")
-# From the database (DB), load 2 classes (Category, GraphicsStyleType) and 1 enum (BuiltInCategory) 
+# From the database (DB), load 1 class (Category) and 2 enums(GraphicsStyleType, BuiltInCategory)
 from Autodesk.Revit.DB import Category, BuiltInCategory, GraphicsStyleType
 
 # Load the RevitServices DLL, Dynamo-Specific 
@@ -17,12 +17,12 @@ from RevitServices.Persistence import DocumentManager
 
 # Load RevitNodes DLL, Dynamo-Specific 
 clr.AddReference("RevitNodes")
-# Load Revit, Dynamo-Specific 
+# Import's Dynamo's namespace called Revit from RevitNodes.dll
 import Revit
-# Revit.Elements allows Dynamo to call Revit elements in the current session 
+# Attaches Dynamo's extension methods to Revit API classes. The one this script needs is .ToDSType()
 clr.ImportExtensions(Revit.Elements)
 
-# Set the current open document's data to 'doc'. A singleton, so it's the only document that's referenced in the script
+# Set the current open document's data to 'doc'. Document Manager is a singleton, so there's only ever one manager in the Dynamo session (all nodes know to work on one doc)
 doc = DocumentManager.Instance.CurrentDBDocument
 
 # define a function norm, which takes in parameter s
@@ -39,16 +39,18 @@ target = norm(IN[0]) if IN[0] else None
 match = None
 
 if target: # check for truthiness of target 
-    # from Category class, call .GetCategory() method, which returns an iterable of line types, selected from the enum BuiltInCategory and parameter OST_Lines.
+    # from Category class, call .GetCategory() method, which returns a Category object , that we can then call methods on
+    # OST_Lines is a *value* of BuiltInCategory enum
     # store it as lines_cat
     lines_cat = Category.GetCategory(doc, BuiltInCategory.OST_Lines)
-    # iterate through the lines within lines_cat
+    # iterate through the line styles within lines_cat
+    # new: lines are a category. line styles are nested under SubCategories. one sub = one line style
     for sub in lines_cat.SubCategories:
-        # normalize the Name of the line. check if it equals target
+        # normalize the Name of the line (a property). check if it equals target
         if norm(sub.Name) == target:
-            # get the line's graphic style through the .GetGraphicsStyle method 
-            # question: why do we need to do projection? 
-            # set it to match 
+            # get the line's graphic style through the .GetGraphicsStyle method
+            # Projection is the style that applies for a 2D line
+            # Revit's API asks for a graphics style when you assign a line, hence GraphicsStyleType
             match = sub.GetGraphicsStyle(GraphicsStyleType.Projection)
             break # end the loop if match is found 
 
